@@ -1,7 +1,7 @@
 import pytest
 from packaging.version import Version
 
-from everyver.pypi import has_wheel, pick_python, releases_from
+from everyver.pypi import build_tools_floor, has_wheel, pick_python, releases_from
 from everyver.registry import Problem, in_range
 
 PYTHONS = [Version(v) for v in ("3.8.20", "3.9.25", "3.10.22", "3.11.18", "3.12.16")]
@@ -57,6 +57,10 @@ def test_abi3_wheels_count_for_newer_pythons():
     abi3 = [file("p-1-cp39-abi3-manylinux_2_17_x86_64.whl")]
     assert pick({"1": abi3, "2": wheels(2, 11, 12)}) == "3.11"
     assert pick({"1": wheels(1, 8, 10), "2": abi3}) == "3.10"
+
+
+def test_build_tools_are_new_enough_for_the_python():
+    assert build_tools_floor("3.8") < build_tools_floor("3.12") == build_tools_floor("3.14")
 
 
 def test_yanked_and_broken_releases_are_skipped():

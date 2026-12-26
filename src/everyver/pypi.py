@@ -59,6 +59,15 @@ def installs_on(release, python, tags):
     return False
 
 
+def build_tools_floor(python):
+    """uv can't build anything with a setuptools from before 40.8 (early 2019).
+
+    A bit later than that still has what old setup.py files use. Python 3.12
+    and up need one that brings its own distutils.
+    """
+    return "2020-01-01T00:00:00Z" if Version(python) < Version("3.12") else "2023-12-01T00:00:00Z"
+
+
 def pick_python(releases, pythons, platforms=None):
     """The minor that installs the newest release and the most others.
 
@@ -158,7 +167,11 @@ class PyPI:
         if has_wheel(release):
             args += ["--only-binary", self.name]
         if not self.options.latest_deps:
-            args += ["--exclude-newer", release.day_after()]
+            day = release.day_after()
+            args += ["--exclude-newer", day]
+            build_day = max(day, build_tools_floor(self.python))
+            for tool in ("setuptools", "wheel"):
+                args += ["--exclude-newer-package", f"{tool}={build_day}"]
         args += [f"{self.name}=={release.version}", *self.options.deps]
         return self.processes.run(args, folder, INSTALL_TIMEOUT)
 
