@@ -97,6 +97,13 @@ def test_noise_is_ignored():
     assert "ev" not in a.stdout
 
 
+def test_home_folder_is_hidden():
+    home = os.path.expanduser("~")
+    shown = out(f"{home}{os.sep}a {home!r} {home}extra").stdout
+    assert shown.startswith(f"~{os.sep}a '~' ")
+    assert shown.endswith(f"{home}extra")
+
+
 def test_release_number_is_ignored():
     assert out("pkg 1.5.0", "1.5.0").same(out("pkg 1.5.1", "1.5.1"))
     assert out("v1.5.0", "1.5.0").same(out("v1.5.1", "1.5.1"))

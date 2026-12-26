@@ -10,7 +10,7 @@ from .npm import Npm
 from .proc import Processes, remove
 from .pypi import PyPI
 from .registry import Problem, in_range
-from .result import NO_INSTALL, TIMED_OUT, Result, make_result
+from .result import NO_INSTALL, TIMED_OUT, Result, clean, make_result
 from .search import changes, group, samples, search
 
 ECOSYSTEMS = {".py": PyPI, ".js": Npm, ".mjs": Npm, ".cjs": Npm}
@@ -83,7 +83,7 @@ class App:
         try:
             done = self.packages.install(release, folder)
             if done.code or done.timed_out:
-                return Result(NO_INSTALL, error=done.stderr.strip())
+                return Result(NO_INSTALL, error=clean(done.stderr.strip(), folder))
             script = self.args.script
             if script is None:
                 script = os.path.join(folder, self.packages.snippet_name(self.args.code))

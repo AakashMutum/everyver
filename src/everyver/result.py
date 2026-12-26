@@ -30,13 +30,21 @@ class Result:
 
 
 def clean(text, folder):
-    text = text.replace("\r\n", "\n")
+    text = hide_path(text.replace("\r\n", "\n"), folder, "<env>")
+    # The output gets pasted into public issues, and home has the user's name.
+    home = os.path.expanduser("~")
+    if len(home) > 3:
+        text = hide_path(text, home, "~")
+    return re.sub(r"\b0x[0-9a-fA-F]+", "0x...", text)
+
+
+def hide_path(text, folder, name):
     slashed = folder.replace("\\", "/")
     # repr() doubles backslashes, node prints file:// urls
     for path in {folder, folder.replace("\\", "\\\\"), slashed, quote(slashed, safe="/:")}:
         flags = re.IGNORECASE if os.name == "nt" else 0
-        text = re.sub(re.escape(path), "<env>", text, flags=flags)
-    return re.sub(r"\b0x[0-9a-fA-F]+", "0x...", text)
+        text = re.sub(re.escape(path) + r"(?![\w-])", lambda _: name, text, flags=flags)
+    return text
 
 
 def hide_version(text, version):
