@@ -1,5 +1,6 @@
 import argparse
 import os
+import signal
 import sys
 import tempfile
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -187,6 +188,8 @@ def main(argv=None):
     args = parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="backslashreplace")
+    # so a killed run also cleans up, instead of leaving installs going
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     # realpath: a short name like RUNNER~1 or a linked /tmp would show up in the
     # script's output in its long form and not get replaced
     root = os.path.realpath(tempfile.mkdtemp(prefix="everyver-"))
