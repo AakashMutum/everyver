@@ -50,3 +50,12 @@ def test_error_line_skips_the_stack():
     assert Npm.error_line(thrown) == "TypeError: no"
     assert Npm.error_line("warn\nplain message\n\n") == "plain message"
     assert Npm.error_line("") == ""
+
+
+def test_error_line_skips_the_advice():
+    thrown = (
+        "file:///x/a.mjs:1\nimport { a } from 'p'\n         ^\n"
+        "SyntaxError: Named export 'a' not found.\nfor example using:\n\n"
+        "import pkg from 'p';\nconst { a } = pkg;\n\n    at x (y.js:1:2)\n\nNode.js v22.1.0\n"
+    )
+    assert Npm.error_line(thrown) == "SyntaxError: Named export 'a' not found."

@@ -102,4 +102,6 @@ class Npm:
             lines.pop()
             stack = next((i for i, x in enumerate(lines) if re.match(r"\s+at ", x)), len(lines))
             lines = lines[:stack]
+            # Some messages go on with advice and sample code.
+            lines = [x for x in lines if re.match(r"\w*Error\b.*:", x)][:1] or lines
         return lines[-1].strip() if lines else ""
