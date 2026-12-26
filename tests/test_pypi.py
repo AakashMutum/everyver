@@ -34,16 +34,16 @@ def test_python_with_the_most_wheels_wins():
 
 
 def test_python_has_to_install_the_newest_release():
-    assert pick({"1": wheels(1, 8, 9), "2": wheels(2, 8, 9), "3": wheels(3, 11, 12)}) == "3.12"
+    assert pick({"1": wheels(1, 8, 9), "2": wheels(2, 8, 9), "3": wheels(3, 11, 12)}) == "3.11"
 
 
-def test_python_tie_goes_to_the_newest():
-    assert pick({"1": [file("p-1-py3-none-any.whl")]}) == "3.12"
-    assert pick({"1": [file("p-1.tar.gz")]}) == "3.12"
+def test_python_tie_goes_to_the_oldest():
+    assert pick({"1": [file("p-1-py3-none-any.whl")]}) == "3.8"
+    assert pick({"1": [file("p-1.tar.gz")]}) == "3.8"
 
 
 def test_python_respects_requires_python():
-    assert pick({"1": [file("p-1-py3-none-any.whl", ">=3.8,<3.11")]}) == "3.10"
+    assert pick({"1": [file("p-1-py3-none-any.whl", ">=3.9,<3.11")]}) == "3.9"
     # 3.11.4 and up is fine for a current 3.11
     assert pick({"1": wheels(1, 11, requires=">=3.11.4")}) == "3.11"
 
@@ -54,7 +54,9 @@ def test_python_ignores_other_platforms_and_sdists_next_to_wheels():
 
 
 def test_abi3_wheels_count_for_newer_pythons():
-    assert pick({"1": [file("p-1-cp39-abi3-manylinux_2_17_x86_64.whl")]}) == "3.12"
+    abi3 = [file("p-1-cp39-abi3-manylinux_2_17_x86_64.whl")]
+    assert pick({"1": abi3, "2": wheels(2, 11, 12)}) == "3.11"
+    assert pick({"1": wheels(1, 8, 10), "2": abi3}) == "3.10"
 
 
 def test_yanked_and_broken_releases_are_skipped():

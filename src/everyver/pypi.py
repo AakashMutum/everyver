@@ -60,10 +60,14 @@ def installs_on(release, python, tags):
 
 
 def pick_python(releases, pythons, platforms=None):
-    """The minor that installs the newest release and the most others, newest on a tie."""
+    """The minor that installs the newest release and the most others.
+
+    The oldest on a tie. Each new python drops things old releases import, like
+    distutils, and that would look like a change in the package.
+    """
     platforms = list(platforms or platform_tags())
     best = None
-    for python in sorted(pythons, reverse=True):
+    for python in sorted(pythons):
         minor = python.release[:2]
         short = f"cp{minor[0]}{minor[1]}"
         tags = {*cpython_tags(minor, [short], platforms), *compatible_tags(minor, short, platforms)}
