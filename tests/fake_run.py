@@ -52,7 +52,7 @@ def interrupt():
 
 code = "import os; print(open(os.path.join(os.path.dirname(__file__), 'answer')).read())"
 if mode == "unstable":
-    code = "import time; print(time.time_ns())"
+    code = "import uuid; print(uuid.uuid4())"
 if mode == "ctrl+c":
     code = (
         "import subprocess, sys, time\n"
