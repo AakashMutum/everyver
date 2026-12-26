@@ -16,7 +16,7 @@ print(CliRunner().invoke(cli, []).exit_code)
 
 ```
 $ everyver click cl.py --since 7.0
-click  7.0 to 8.5.1   python 3.14   ran 11 of 29 releases
+click  7.0 to 8.5.1   python 3.10   ran 13 of 29 releases
 
   7.0   .. 8.1.8   0
   8.2.0 .. 8.5.1   2
@@ -36,7 +36,7 @@ console.log(marked.parse('# hi there'))
 
 ```
 $ everyver marked m.mjs --since 4.0.0
-marked  4.0.0 to 18.4.4   node 22.24.0   ran 13 of 141 releases
+marked  4.0.0 to 18.4.4   node 22.24.0   ran 32 of 141 releases
 
   4.0.0 .. 6.0.0    <h1 id="hi-there">hi there</h1>
   7.0.0 .. 18.4.4   <h1>hi there</h1>
@@ -76,11 +76,13 @@ uv tool install git+https://github.com/AakashMutum/everyver
 
 ## How it works
 
-It runs the first release, the last one and a few in between. Where two neighbours print different things, it keeps halving the gap until it has the exact release. A change that comes and goes between two of those samples gets missed. `--all` catches it.
+It runs the first release of every minor version (up to 40, spread out if there are more) and the newest one. Where two neighbours print different things, it keeps halving the gap until it has the exact release. A change that comes and goes between two of those gets missed. `--all` catches it.
 
 Every release gets its own temporary environment, with dependencies from around the day it came out. Otherwise an old release can break just because a dependency has moved on since.
 
-For PyPI it picks a python that can install the newest release and as many of the others as possible. Releases too old for that python show up as "couldn't install". Use `--python` with an older one to reach them.
+For PyPI it picks a python that can install the newest release and as many of the others as possible, and the oldest one that does. Newer pythons dropped things that old releases import. An error like "No module named 'distutils'" is about the python, not the package, and `--python` with an older one gets past it.
+
+Paths in your home folder are shown as `~`, so you can paste the output in public.
 
 ## Limits
 
