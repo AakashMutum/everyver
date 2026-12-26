@@ -1,6 +1,8 @@
 # everyver
 
-Runs one script against the releases of a PyPI or npm package and shows where the output changed. I made it because "which version broke this" is the first thing I need in a bug report.
+Finds the update that broke your code.
+
+Say a script that uses pandas worked last year and crashes today. Give it to everyver. It runs the script on old and new versions of pandas and tells you it was fine up to 1.5.3 and changed in 2.0.0. It works for any PyPI or npm package.
 
 ```python
 # cl.py
