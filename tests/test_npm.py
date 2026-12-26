@@ -7,7 +7,7 @@ from everyver.registry import Problem, in_range
 def test_semver_order():
     order = ["1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta", "1.0.0-beta.2"]
     order += ["1.0.0-beta.11", "1.0.0-rc.1", "1.0.0", "1.2.0", "1.10.0", "2.0.0"]
-    assert sorted(order[::-1], key=semver) == order
+    assert sorted(set(order), key=semver) == order
     assert semver("4") == semver("4.0.0") == semver("v4.0.0+build.5")
 
 
