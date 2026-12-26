@@ -60,14 +60,15 @@ def installs_on(release, python, tags):
 
 
 def pick_python(releases, pythons, platforms=None):
-    """The minor that can install the most releases, newest on a tie."""
+    """The minor that installs the newest release and the most others, newest on a tie."""
     platforms = list(platforms or platform_tags())
     best = None
     for python in sorted(pythons, reverse=True):
         minor = python.release[:2]
         short = f"cp{minor[0]}{minor[1]}"
         tags = {*cpython_tags(minor, [short], platforms), *compatible_tags(minor, short, platforms)}
-        count = sum(installs_on(r, python, tags) for r in releases)
+        works = [installs_on(r, python, tags) for r in releases]
+        count = works[-1], sum(works)
         if best is None or count > best[0]:
             best = count, "{}.{}".format(*minor)
     return best[1]

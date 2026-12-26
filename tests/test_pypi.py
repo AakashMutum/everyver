@@ -33,6 +33,10 @@ def test_python_with_the_most_wheels_wins():
     assert pick({"1": wheels(1, 8, 9), "2": wheels(2, 9, 10), "3": wheels(3, 10, 11)}) == "3.10"
 
 
+def test_python_has_to_install_the_newest_release():
+    assert pick({"1": wheels(1, 8, 9), "2": wheels(2, 8, 9), "3": wheels(3, 11, 12)}) == "3.12"
+
+
 def test_python_tie_goes_to_the_newest():
     assert pick({"1": [file("p-1-py3-none-any.whl")]}) == "3.12"
     assert pick({"1": [file("p-1.tar.gz")]}) == "3.12"
