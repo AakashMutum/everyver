@@ -107,6 +107,10 @@ class PyPI:
 
     parse_version = staticmethod(parse_version)
 
+    @staticmethod
+    def minor(key):
+        return key.release[:2]
+
     @property
     def runtime(self):
         return f"python {self.python}"

@@ -11,7 +11,7 @@ from .proc import Processes, remove
 from .pypi import PyPI
 from .registry import Problem, in_range
 from .result import NO_INSTALL, TIMED_OUT, Result, make_result
-from .search import changes, group, search
+from .search import changes, group, samples, search
 
 ECOSYSTEMS = {".py": PyPI, ".js": Npm, ".mjs": Npm, ".cjs": Npm}
 
@@ -141,7 +141,10 @@ class App:
                 known.update(zip(todo, self.run_many([releases[i] for i in todo])))
             return {i: known[i] for i in indexes}
 
-        results = search(len(releases), run, args.all)
+        start = range(len(releases))
+        if not args.all:
+            start = samples([packages.minor(r.key) for r in releases])
+        results = search(start, run)
         groups = group(results)
         found = changes(groups)
         repo = find_repo(packages.urls) if found else None

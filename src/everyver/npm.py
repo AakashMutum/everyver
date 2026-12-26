@@ -63,6 +63,10 @@ class Npm:
 
     parse_version = staticmethod(semver)
 
+    @staticmethod
+    def minor(key):
+        return key[:2]
+
     @property
     def exact_runtime(self):
         return self.runtime

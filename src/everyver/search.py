@@ -2,16 +2,29 @@ from dataclasses import dataclass
 
 from .result import NO_INSTALL
 
-SAMPLES = 9
+FEWEST, MOST = 9, 40
 
 
-def search(count, run, every=False):
+def spread(items, most):
+    if len(items) <= most:
+        return items
+    return [items[round(i * (len(items) - 1) / (most - 1))] for i in range(most)]
+
+
+def samples(minors):
+    """Where to start: the first release of each minor, and the very last one.
+
+    Bugs often arrive in x.y.0 and are gone by x.y.1, so evenly spaced
+    releases would step right over them.
+    """
+    everything = list(range(len(minors)))
+    starts = [i for i in everything if i == 0 or minors[i] != minors[i - 1]]
+    picked = spread(starts, MOST - 1) + [everything[-1]]
+    return sorted({*picked, *(spread(everything, FEWEST) if len(picked) < FEWEST else ())})
+
+
+def search(todo, run):
     """run takes a list of indexes and gives back {index: Result}."""
-    last = count - 1
-    if every or count <= SAMPLES:
-        todo = list(range(count))
-    else:
-        todo = sorted({round(i * last / (SAMPLES - 1)) for i in range(SAMPLES)})
     results = {}
     while todo:
         results.update(run(todo))

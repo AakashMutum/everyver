@@ -3,7 +3,7 @@ import os
 import pytest
 
 from everyver.result import NO_INSTALL, TIMED_OUT, Result, make_result
-from everyver.search import changes, group, search
+from everyver.search import MOST, changes, group, samples, search
 
 FOLDER = r"C:\Temp\ev\3" if os.name == "nt" else "/tmp/ev/3"
 
@@ -23,9 +23,10 @@ def fake(answers):
     return run, ran
 
 
-def find(answers, **kw):
+def find(answers, every=False):
+    count = len(answers)
     run, ran = fake(answers)
-    groups = group(search(len(answers), run, **kw))
+    groups = group(search(range(count) if every else samples([0] * count), run))
     return changes(groups), ran, groups
 
 
@@ -61,6 +62,17 @@ def test_all_catches_a_blip():
     answers[5] = out("b")
     assert find(answers)[0] == []
     assert find(answers, every=True)[0] == [(4, 5), (5, 6)]
+
+
+def test_starts_at_every_minor():
+    minors = [i // 7 for i in range(140)]
+    assert samples(minors) == [*range(0, 140, 7), 139]
+
+
+def test_many_minors_are_thinned_out():
+    picked = samples(list(range(500)))
+    assert len(picked) <= MOST
+    assert {0, 499} <= set(picked)
 
 
 def test_uninstallable_releases_are_stepped_over():

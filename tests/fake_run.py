@@ -20,6 +20,10 @@ class Fake:
     def __init__(self, *_):
         pass
 
+    @staticmethod
+    def minor(key):
+        return key
+
     def prepare(self, releases, folder):
         pass
 
