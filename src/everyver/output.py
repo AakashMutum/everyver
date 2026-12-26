@@ -19,14 +19,14 @@ def texts(group):
 
 
 def summary(stdout, others):
-    """One line for some output: the first one the other groups don't all have."""
+    """One line for some output: the one that the fewest other groups have too."""
     lines = [line for line in stdout.splitlines() if line.strip()]
     if not lines:
         return "(no output)"
     if len(lines) == 1:
         return tidy(lines[0])
-    everywhere = set(lines).intersection(*(other.splitlines() for other in others))
-    line = next((x for x in lines if x not in everywhere), lines[0])
+    others = [set(other.splitlines()) for other in others]
+    line = min(lines, key=lambda x: sum(x in other for other in others))
     return f"{tidy(line)}  (1 of {len(lines)} lines)"
 
 
@@ -66,6 +66,12 @@ def change_line(change):
     return f"changed between {change['before']} and {change['after']}, the ones in between won't install"
 
 
+def no_change(report):
+    skipped = len(report["versions"]) - report["ran"]
+    more = f", --all runs the other {skipped} too" if skipped else ""
+    return f"no change in the releases that ran{more}"
+
+
 def text(report):
     versions, rows = report["versions"], table(report)
     yield (
@@ -82,7 +88,7 @@ def text(report):
     for change in report["changes"]:
         yield f"  {change_line(change)}" + (f"   {change['link']}" if change["link"] else "")
     if not report["changes"]:
-        yield "  no change in the releases that ran"
+        yield f"  {no_change(report)}"
 
 
 def fence(content):
@@ -110,7 +116,7 @@ def markdown(report):
     for change in report["changes"]:
         yield f"- {change_line(change)}" + (f": {change['link']}" if change["link"] else "")
     if not report["changes"]:
-        yield "- no change in the releases that ran"
+        yield f"- {no_change(report)}"
     yield ""
     extra = f", with {', '.join(cell(d) for d in report['deps'])}" if report["deps"] else ""
     yield (

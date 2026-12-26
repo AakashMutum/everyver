@@ -59,6 +59,8 @@ def test_a_gap_is_not_called_a_change_in_one_release():
 def test_labels_show_what_differs():
     labels = output.labels(group({0: ok("same\nold\n"), 1: ok("same\nnew\n")}))
     assert labels == ["old  (1 of 2 lines)", "new  (1 of 2 lines)"]
+    back = output.labels(group({0: ok("top\nold\n"), 1: ok("top\nnew\n"), 2: ok("top\nold\nend\n"), 3: bad("E")}))
+    assert back[:2] == ["old  (1 of 2 lines)", "new  (1 of 2 lines)"]
     labels = output.labels(group({0: bad("E", code=2), 1: bad("E", "hi", code=2)}))
     assert labels[0] != labels[1]
     assert output.labels(group({0: Result(TIMED_OUT), 1: ok("")})) == ["timed out", "(no output)"]
